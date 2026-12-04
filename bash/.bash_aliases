@@ -143,5 +143,18 @@ ols() {
 # Tmux
 #
 workon() {
-  set_wt_title "$1" && tmux new -t "$1"
+  local session_name="${1:-}"
+
+  if [[ -z "$session_name" ]]; then
+    printf 'Usage: workon SESSION\n' >&2
+    return 2
+  fi
+
+  set_wt_title "$session_name" || return
+
+  if tmux has-session -t "=$session_name" 2>/dev/null; then
+    tmux attach-session -t "=$session_name"
+  else
+    tmux new-session -s "$session_name"
+  fi
 }

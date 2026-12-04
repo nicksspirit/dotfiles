@@ -13,6 +13,7 @@ The `bash` package manages `~/.bashrc`, `~/.bash_aliases`, and
 - Starship, fzf, zoxide, and fnm initialize only when their commands or startup files are available.
 - Bash autosuggestions loads from `~/.local/lib/bash-autosuggestions` when installed. Select `bash-autosuggestions` in bootstrap to build the pinned plugin with its Bash and Readline development dependencies; `scripts/setup-tools.sh` owns installation. Suggestions come from command history and can be accepted with the right arrow.
 - `browser` supplies the `BROWSER` command for applications that open URLs, including `gh auth login`.
+- `workon SESSION` attaches to the exact-name tmux session if it exists; otherwise, it creates that session. It also sets the terminal title to the session name.
 - Optional integrations initialize only when their commands or files exist; no host-specific home, Windows, or temporary-directory paths are assumed.
 - The keychain startup block is disabled. A 1Password SSH agent bridge is sourced only when `~/.1password/agent-bridge.sh` exists.
 - Machine-local environment and `PATH` changes belong in `~/.bashrc.local`, which is sourced after the shared configuration.
