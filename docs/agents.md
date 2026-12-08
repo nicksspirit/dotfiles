@@ -8,7 +8,7 @@ The `agents` package stows `~/.agents/`.
 - `~/.agents/.skillx-managed.json` is the versioned ownership ledger maintained automatically by `skillx sync`.
 - `agents/skills/` holds local skill sources. To expose a skill globally to Pi, link its directory into `~/.agents/skills/`; that directory is not managed by Stow.
 - `agents/skills/in-ste/SKILL.md` is a local technical-writing skill.
-- `agents/skills/fix-cpu-mismatch/SKILL.md` diagnoses CPU instruction mismatches on older hardware and provides an idempotent Linux QEMU wrapper that preserves the original x86-64 ELF binary. Its integration test, `tests/test_wrap_ccqemu.sh`, requires a live `.ccqemu` rule (see [QEMU setup](../agents/skills/fix-cpu-mismatch/references/qemu-setup.md)).
+- Invoke `/skill:fix-cpu-mismatch` in Pi or `$fix-cpu-mismatch` in Codex to diagnose CPU instruction mismatches on older hardware. The skill is explicit-only in both. The skill provides an idempotent Linux QEMU wrapper that preserves the original x86-64 ELF binary. Its integration test, `tests/test_wrap_ccqemu.sh`, requires a live `.ccqemu` rule (see [QEMU setup](../agents/skills/fix-cpu-mismatch/references/qemu-setup.md)).
 
 The lockfile is desired state for `skillx`. `skillx sync` validates every declared source and skill concurrently before installing or updating anything, and post-install setup invokes that command after the lockfile and Node tooling are available. Indeterminate remote state blocks sync without changing installed skills or desired state.
 
