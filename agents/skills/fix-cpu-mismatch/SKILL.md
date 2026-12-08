@@ -1,6 +1,7 @@
 ---
 name: fix-cpu-mismatch
-description: Diagnose CLI SIGILL (Illegal instruction, exit 132) or missing CPU features on older hardware; find a compatible native build or use emulation when supported.
+description: Diagnose and fix illegal-instruction crashes on older hardware.
+disable-model-invocation: true
 ---
 
 # Fix a CPU instruction mismatch
