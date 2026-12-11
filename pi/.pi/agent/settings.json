@@ -1,6 +1,7 @@
 {
   "theme": "dark",
   "packages": [
+    "npm:@estebanforge/pi-antigravity-bridge@1.21.3",
     "npm:@ff-labs/pi-fff",
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@juicesharp/rpiv-todo",

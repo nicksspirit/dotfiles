@@ -1,0 +1,6 @@
+interface:
+  display_name: "Fix CPU Mismatch"
+  short_description: "Diagnose illegal-instruction crashes on older hardware"
+
+policy:
+  allow_implicit_invocation: false

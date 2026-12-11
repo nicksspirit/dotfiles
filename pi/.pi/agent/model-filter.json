@@ -1,3 +1,5 @@
 {
-  "rules": []
+  "rules": [
+    { "provider": "antigravity", "action": "allow", "match": { "patterns": ["gemini-*"] } }
+  ]
 }

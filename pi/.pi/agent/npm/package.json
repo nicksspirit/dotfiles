@@ -8,6 +8,7 @@
     "patch-package": "^8.0.1"
   },
   "dependencies": {
+    "@estebanforge/pi-antigravity-bridge": "1.21.3",
     "@ff-labs/pi-fff": "^0.11.0",
     "@juicesharp/rpiv-ask-user-question": "^2.16.0",
     "@juicesharp/rpiv-todo": "^2.16.0",

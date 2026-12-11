@@ -8,6 +8,14 @@ The `pi` package stows `~/.pi/agent` configuration and extensions, including the
 - **tmux agent indicator:** Maps Pi lifecycle events to `tmux-agent-indicator`; inactive if that plugin is absent.
 - **Split ledger statusline:** `pi-minimal-statusline.ts` loads the local extension that places directory/branch and model identity above the editor, native usage below it, and third-party status entries on additional rows.
 
+## Antigravity bridge
+
+Pi loads the pinned `@estebanforge/pi-antigravity-bridge` extension. It uses the existing, authenticated `agy` CLI on `PATH` and defaults to its ACP engine. Select an `antigravity/` model explicitly (for example, `pi --model antigravity/gemini-4-hydrogen:medium`) or inspect the current catalog with `pi --list-models antigravity`. The global model filter explicitly allows the bridge's Gemini models; project and machine-local rules still take precedence. The existing startup and cycling model scope is unchanged. Use `/agy doctor` for bridge status.
+
+The repo-managed `@estebanforge+pi-antigravity-bridge+1.21.3.patch` gives `agy models` 45 seconds instead of 8 so slow or emulated hosts can populate the full catalog. It does not change ACP session or prompt timeouts.
+
+By default the extension exposes Pi tools to Antigravity and auto-approves native `agy` tool calls. To smoke-test only model responses, use a fresh workspace with `AGY_BRIDGE_TOOLS=none`, `AGY_SKIP_PERMISSIONS=0`, `AGY_SYSTEM_PROMPT=0`, and `pi --no-tools`.
+
 ## Split ledger statusline
 
 The statusline requires Pi and `@earendil-works/pi-tui` 1.5.0 or newer. Its default two core rows follow the Split ledger prototype. The shelf above the editor places directory, branch, and optional session name on the left and provider/model/thinking effort on the right. Below the editor, token/cache counters sit on the left with cost and context usage aligned right. It uses Pi's current theme and leaves tmux's Nord configuration unchanged.
