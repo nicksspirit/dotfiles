@@ -18,6 +18,7 @@
     "npm:pi-cli-guard",
     "npm:pi-web-access",
     "git:github.com/DietrichGebert/ponytail",
+    "git:github.com/Whamp/pi-skill-toggle",
     "npm:pi-extension-manager"
   ],
   "hideThinkingBlock": false,
@@ -26,29 +27,28 @@
     "cloudUrl": "https://ollama.com",
     "apiKey": "ollama"
   },
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.9.1",
   "defaultThinkingLevel": "medium",
   "enabledModels": [
     "gpt-6-luna"
   ],
   "env": {
     "FFF_ENABLE_HOME_SCAN": "0",
-    "CLAUDE_CODE_USE_BEDROCK": "1",
-    "AWS_PROFILE": "claude-bedrock",
-    "AWS_REGION": "us-west-2"
   },
   "fullscreenExitOutput": "transcript",
   "fullscreenScrollbar": "auto",
   "tuiMode": "fullscreen",
   "deviceId": "279e20cf-e9b2-4c94-a83d-b3f65e0b241b",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.65.0",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.0",
     "{\"source\":\"npm:@pi-kaush/pi-welcome-screen@latest\",\"scope\":\"user\"}": "0.1.13",
     "{\"source\":\"npm:pi-context-tools\",\"scope\":\"user\"}": "0.1.1",
-    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.9.0",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.9.1",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:pi-extmgr\",\"scope\":\"user\"}": "0.4.2"
-  }
+    "{\"source\":\"npm:pi-extmgr\",\"scope\":\"user\"}": "0.4.2",
+    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge@1.21.3\",\"scope\":\"user\"}": "1.21.3"
+  },
+  "radiusIntroShown": true
 }
