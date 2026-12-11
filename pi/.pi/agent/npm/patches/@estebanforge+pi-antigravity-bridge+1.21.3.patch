@@ -1,0 +1,9 @@
+diff --git a/node_modules/@estebanforge/pi-antigravity-bridge/src/models.ts b/node_modules/@estebanforge/pi-antigravity-bridge/src/models.ts
+--- a/node_modules/@estebanforge/pi-antigravity-bridge/src/models.ts
++++ b/node_modules/@estebanforge/pi-antigravity-bridge/src/models.ts
+@@ -193,4 +193,4 @@
+ /** Spawn `agy models`: the model catalog listing. */
+ export async function spawnAgyModelsRaw(binary: string): Promise<string> {
+-	return spawnAgyRaw(binary, ["models"]);
++	return spawnAgyRaw(binary, ["models"], 45_000);
+ }
