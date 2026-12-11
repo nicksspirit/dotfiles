@@ -33,7 +33,7 @@
     "gpt-6-luna"
   ],
   "env": {
-    "FFF_ENABLE_HOME_SCAN": "0",
+    "FFF_ENABLE_HOME_SCAN": "0"
   },
   "fullscreenExitOutput": "transcript",
   "fullscreenScrollbar": "auto",
