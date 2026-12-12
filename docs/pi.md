@@ -7,6 +7,7 @@ The `pi` package stows `~/.pi/agent` configuration and extensions, including the
 - **Model filter:** Configuration locations, rule precedence, and examples are documented in [`pi-model-filter`](../pi/.pi/custom_extensions/pi-model-filter/README.md).
 - **tmux agent indicator:** Maps Pi lifecycle events to `tmux-agent-indicator`; inactive if that plugin is absent.
 - **Split ledger statusline:** `pi-minimal-statusline.ts` loads the local extension that places directory/branch and model identity above the editor, native usage below it, and third-party status entries on additional rows.
+- **Skill toggle:** The `git:github.com/Whamp/pi-skill-toggle` package adds `/skills-toggle`, an interactive UI for hiding skills from automatic invocation or fully disabling them. Save changes with Ctrl+S; changes take effect after `/reload` or a restart. Hidden skills remain manually callable, while disabled skills are excluded through Pi's `skills` settings filter. See the [upstream README](https://github.com/Whamp/pi-skill-toggle) for controls and supported scan locations.
 
 ## Antigravity bridge
 
