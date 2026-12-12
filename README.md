@@ -14,16 +14,15 @@ Preview, then install the bootstrap baseline:
 
 Run `./bootstrap.sh --help` for additional options.
 
-To add configuration or tools, pass one `--package ID` option per registry ID.
-Preview the selection with `--dry-run` before applying it. See
-[`docs/agents/bootstrap.md`](docs/agents/bootstrap.md) for the pattern.
+To add configuration or tools, pass one `--package ID` option per registry ID
+in `scripts/package-registry.sh` and preview with `--dry-run` before applying.
 
 ## Repository layout
 
 - `docs/` contains the canonical human-readable documentation.
-- `docs/agents/` contains focused task guides for coding agents.
 - Root package directories contain configuration deployed under `$HOME`.
 - `scripts/` and `bootstrap.sh` install tools and generated content.
+- `tests/` contains bootstrap and repository lint checks.
 
 ## Documentation
 
