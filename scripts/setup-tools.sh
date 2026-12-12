@@ -437,11 +437,11 @@ for entry in "${INSTALLER_TOOLS[@]-}"; do
     sublog "$cmd"
     if [ -n "${dest:-}" ]; then
       if is_dry_run; then
-        status plan "(cd \"\$(mktemp -d)\" && curl $url | bash && sudo mv $cmd $dest)"
+        status plan "(cd \"\$(mktemp -d)\" && curl -fsSL $url | bash && sudo mv $cmd $dest)"
       else
         make_temp_dir "setup-tools-${cmd}" tmp_dir
-        status run "(cd $(printf '%q' "$tmp_dir") && curl $url | bash && sudo mv $cmd $dest)"
-        (cd "$tmp_dir" && curl "$url" | bash && sudo mv "$cmd" "$dest")
+        status run "(cd $(printf '%q' "$tmp_dir") && curl -fsSL $url | bash && sudo mv $cmd $dest)"
+        (cd "$tmp_dir" && curl -fsSL "$url" | bash && sudo mv "$cmd" "$dest")
       fi
     else
       if [ -n "${shell_args:-}" ]; then
