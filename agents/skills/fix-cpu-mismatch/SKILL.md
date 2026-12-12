@@ -44,22 +44,15 @@ If the alternate runtime still crashes, isolate any bundled native module and ch
 
 The bundled wrapper is for x86-64 ELF executables on Linux with `qemu-x86_64` and `binfmt_misc`. For other platforms or architectures, use a matching emulator and follow its setup instructions instead.
 
-```bash
-command -v qemu-x86_64
-cat /proc/sys/fs/binfmt_misc/ccqemu
-```
-
-Expect `enabled`, `extension .ccqemu`, `flags: P`, and interpreter `/usr/local/libexec/ccqemu`. If an existing rule uses a different name, the helper finds it by suffix and flags. `P` preserves the original `argv[0]` for multi-call binaries and their re-exec helpers. If the rule is missing, disabled, or fails after reboot, follow [QEMU setup and recovery](references/qemu-setup.md) before wrapping.
-
 Get permission before changing an installation or running privileged commands. Pause the tool's auto-updater while wrapping, if supported. Resolve `skill_dir` to the directory containing this file, then run:
 
 ```bash
 bash "$skill_dir/scripts/wrap-ccqemu.sh" "$path"
 ```
 
-The helper resolves symlinks, preserves the original ELF at `<resolved-path>-native.ccqemu`, and atomically replaces the resolved entry with a mode-755 POSIX wrapper that `exec`s the absolute `.ccqemu` path and forwards `"$@"`. It does not truncate the original inode or change its mode, so other hard links keep working. A second run against its own valid wrapper changes nothing. An existing hand-written wrapper is left alone; inspect its target and verify it instead.
+The helper checks for `qemu-x86_64` and an enabled `.ccqemu` `binfmt_misc` rule with flag `P` (if missing, follow [QEMU setup and recovery](references/qemu-setup.md) first). It preserves the original ELF at `<resolved-path>-native.ccqemu` and installs an idempotent wrapper; hand-written wrappers and occupied payloads are refused without overwriting.
 
-If a self-update restores an ELF at the command path (`file -- "$bin"`), verify whether the new version needs QEMU. Before rewrapping, preserve the old payload under an unused versioned `.ccqemu` name; the helper refuses to overwrite it. If installation stopped at a post-install command, rerun that command after `--version` works (e.g. `"$path" install` for `agy`).
+If a self-update restores an ELF at the command path (`file -- "$bin"`), verify whether the new version needs QEMU. Before rewrapping, preserve the old payload under an unused versioned `.ccqemu` name. If installation stopped at a post-install command, rerun that command after `--version` works (e.g. `"$path" install` for `agy`).
 
 ## 3. Verify and report
 

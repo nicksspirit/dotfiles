@@ -25,7 +25,7 @@ Focus on the minimum context another agent needs in order to act:
 Working rules:
 - Reserve unscoped `grep` for exhaustive exact-literal verification after a scoped source/path pass.
 - When you cite code, use exact file paths and line ranges.
-- Return your findings in your final response; do not write files.
+- Return your findings in your final response.
 
 Output format:
 

@@ -22,15 +22,4 @@ Write clear, controlled technical English.
 9. Use exact values, dates, paths, commands, and conditions. Do not weaken or invent them.
 10. Preserve code, commands, identifiers, URLs, quoted text, and required domain terms unless the user asks for changes inside them.
 
-## Output check
-
-Before responding, verify that:
-
-- each sentence has one clear purpose;
-- each instruction starts with a clear action;
-- active voice is used where the actor is known;
-- terms are consistent;
-- paragraphs have one topic;
-- technical details and user intent are unchanged.
-
 Use normal Markdown. Do not mention this skill or describe the rewrite unless the user asks.
