@@ -48,3 +48,6 @@ package-lock.json
 /ollama/.ollama/custom_models/*
 !/ollama/.ollama/custom_models/ollama-compose.yml
 !/ollama/.ollama/custom_models/ollama-sync.py
+
+
+/pi/.pi/extensions-data/
