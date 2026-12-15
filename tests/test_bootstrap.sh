@@ -187,6 +187,14 @@ test_btop_package() {
   }
 }
 
+test_rsync_package() {
+  local output
+  output="$("$repo_root/bootstrap.sh" --dry-run -p rsync)"
+  [[ "$output" == *'sudo apt-get install -y rsync '* && "$output" != *'stow -nv'* ]] || {
+    printf 'rsync package did not install from apt without deploying configuration\n' >&2; return 1;
+  }
+}
+
 test_wifi_package() {
   # Arrange
   local output
@@ -357,6 +365,7 @@ test_transitive_dependencies
 test_zip_dependencies
 test_core_baseline
 test_btop_package
+test_rsync_package
 test_wifi_package
 test_reinstall_selected_package
 test_reinstall_requires_package
