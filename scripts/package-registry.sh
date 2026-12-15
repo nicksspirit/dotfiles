@@ -60,6 +60,7 @@ REGISTRY_UNIT_IDS=(
   psmisc
   libpq-dev
   libsqlite3-dev
+  rsync
   python3-dev
   gcc
   gnome-keyring
@@ -328,6 +329,12 @@ registry_load_unit() {
     REGISTRY_ID=libsqlite3-dev
     REGISTRY_INSTALL_METHOD=apt
     REGISTRY_INSTALL_NAMES=(libsqlite3-dev)
+    ;;
+
+  rsync)
+    REGISTRY_ID=rsync
+    REGISTRY_INSTALL_METHOD=apt
+    REGISTRY_INSTALL_NAMES=(rsync)
     ;;
 
   python3-dev)

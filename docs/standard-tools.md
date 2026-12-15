@@ -1,6 +1,6 @@
 # Standard tools
 
-`jq` and `yq` are canonical bootstrap IDs for standard command-line utilities. They are installed from apt by the Bash-only registry in `scripts/package-registry.sh` and have no tracked configuration or shell initialization. Select jq with `./bootstrap.sh --package jq` (or select `yq` separately); the baseline is also installed.
+`jq`, `yq`, and `rsync` are canonical bootstrap IDs for standard command-line utilities. They are installed from apt by the Bash-only registry in `scripts/package-registry.sh` and have no tracked configuration or shell initialization. Select jq with `./bootstrap.sh --package jq`, yq with `./bootstrap.sh --package yq`, or rsync with `./bootstrap.sh --package rsync`; the baseline is also installed.
 
 `btop` is an apt-installed bootstrap ID with its configuration managed by the `btop` Stow package. Select it with `./bootstrap.sh --package btop`; the package deploys `~/.config/btop/btop.conf`. See [`btop.md`](btop.md).
 
