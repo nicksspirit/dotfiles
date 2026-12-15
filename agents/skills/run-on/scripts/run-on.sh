@@ -3,14 +3,16 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGETS_DIR="$SCRIPT_DIR/targets"
+SKILL_DIR="$(dirname "$SCRIPT_DIR")"
+TARGETS_DIR="$SKILL_DIR/targets"
 
 usage() {
   cat >&2 <<'USAGE'
 Usage:
   run-on.sh check-local
   run-on.sh targets
-  run-on.sh <target> <status|exec|put|sync|up|down|sv> [args...]
+  run-on.sh <target> <action> [args...]   (actions: status exec put sync up restart down apps stop-port logs,
+                                            plus any target-specific ones in its TARGET.md)
 USAGE
 }
 
@@ -98,20 +100,23 @@ reason=${reason}
 OUT
 }
 
+# Each target is a folder: targets/<name>/adapter.sh (executable) + TARGET.md (agent notes).
 list_targets() {
-  local found=0 f name desc
-  if [[ -d "$TARGETS_DIR" ]]; then
-    for f in "$TARGETS_DIR"/*.sh; do
-      [[ -x "$f" ]] || continue
-      name="$(basename "$f" .sh)"
-      [[ "$name" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || continue
-      desc="$("$f" describe 2>/dev/null || printf 'no description')"
-      printf '%s: %s\n' "$name" "$desc"
-      found=1
-    done
-  fi
-  if (( found == 0 )); then
-    echo "No targets installed in $TARGETS_DIR" >&2
+  local ready=0 dir name adapter desc why
+  for dir in "$TARGETS_DIR"/*/; do
+    name="$(basename "$dir")"
+    adapter="$dir/adapter.sh"
+    [[ "$name" =~ ^[a-z0-9][a-z0-9_-]*$ && -x "$adapter" ]] || continue
+    desc="$("$adapter" describe 2>/dev/null || printf 'no description')"
+    if why="$("$adapter" available 2>&1)"; then
+      printf '%s\tready\t%s\n\tnotes: %s\n' "$name" "$desc" "${dir}TARGET.md"
+      ready=1
+    else
+      printf '%s\tunavailable\t%s\n' "$name" "${why:-not reachable from this machine}"
+    fi
+  done
+  if (( ready == 0 )); then
+    echo "No target is usable from this machine; run the work locally." >&2
     exit 1
   fi
 }
@@ -150,10 +155,14 @@ main() {
         echo "run-on: invalid target name '$target'" >&2
         exit 2
       fi
-      local adapter="$TARGETS_DIR/${target}.sh"
+      local adapter="$TARGETS_DIR/${target}/adapter.sh" why
       if [[ ! -x "$adapter" ]]; then
-        echo "run-on: unknown target '$target'. Available targets:" >&2
+        echo "run-on: unknown target '$target'. Targets:" >&2
         list_targets >&2 || true
+        exit 2
+      fi
+      if ! why="$("$adapter" available 2>&1)"; then
+        echo "run-on: target '$target' is unavailable on this machine: ${why}" >&2
         exit 2
       fi
       if (( $# < 1 )); then
@@ -162,15 +171,12 @@ main() {
       fi
       local action="$1"
       shift
-      case "$action" in
-        status|exec|put|sync|up|down|sv)
-          exec "$adapter" "$action" "$@"
-          ;;
-        *)
-          echo "run-on: unknown action '$action' (expected status|exec|put|sync|up|down|sv)" >&2
-          exit 2
-          ;;
-      esac
+      # The adapter owns its verb list and rejects what it does not support.
+      if [[ ! "$action" =~ ^[a-z][a-z-]*$ || "$action" == describe || "$action" == available ]]; then
+        echo "run-on: invalid action '$action'" >&2
+        exit 2
+      fi
+      exec "$adapter" "$action" "$@"
       ;;
   esac
 }

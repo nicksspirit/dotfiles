@@ -6,6 +6,10 @@ RUN_ON="$SKILL_DIR/scripts/run-on.sh"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# Keep this machine's real run-on settings and SSH config out of the tests.
+export RUN_ON_CONFIG_DIR="$TMP/config"
+export RUN_ON_FOLD3_REGISTRY="$TMP/registry/fold3-apps.tsv"
+export RUN_ON_FOLD3_SANDBOX=kwadobot
 
 fail() {
   printf 'FAIL: %s\n' "$*" >&2
@@ -53,8 +57,19 @@ assert_contains "$out" "offload_recommended=yes" "tight cgroup mem should recomm
 assert_contains "$out" "reason=low_cgroup_memory" "tight cgroup mem reason"
 
 # --- 2. targets & dispatcher validation ---
-out="$(bash "$RUN_ON" targets)"
-assert_contains "$out" "fold3:" "targets should list fold3"
+printf 'Host other\n  HostName 10.0.0.1\n' > "$TMP/no_fold3_config"
+out="$(RUN_ON_FOLD3_SSH_CONFIG="$TMP/no_fold3_config" bash "$RUN_ON" targets 2>&1 || true)"
+assert_contains "$out" "fold3	unavailable	no 'Host sm-fold3' entry" "machine without fold3 should see it as unavailable"
+assert_contains "$out" "run the work locally" "with no ready target, the agent is told to stay local"
+if RUN_ON_FOLD3_SSH_CONFIG="$TMP/no_fold3_config" bash "$RUN_ON" fold3 status >/dev/null 2>&1; then
+  fail "dispatcher must refuse an unavailable target"
+fi
+printf 'Host sm-fold3\n  HostName 10.0.0.2\n' > "$TMP/fold3_config"
+out="$(RUN_ON_FOLD3_SSH_CONFIG="$TMP/fold3_config" bash "$RUN_ON" targets)"
+assert_contains "$out" "fold3	ready" "machine with an sm-fold3 SSH entry should see fold3 ready"
+assert_contains "$out" "targets/fold3/TARGET.md" "targets should point at the target notes"
+out="$(RUN_ON_FOLD3_SANDBOX= RUN_ON_FOLD3_SSH_CONFIG="$TMP/fold3_config" bash "$RUN_ON" targets 2>&1 || true)"
+assert_contains "$out" "RUN_ON_FOLD3_SANDBOX (the phone's sandbox user) is not set" "fold3 needs its sandbox user configured"
 
 if bash "$RUN_ON" "../evil" status >/dev/null 2>&1; then
   fail "dispatcher must reject path traversal target"
@@ -157,30 +172,22 @@ out="$(STUB_REMOTE_RSYNC=NO bash "$RUN_ON" fold3 sync "$TMP/myapp" myapp 2>&1)"
 assert_contains "$out" "(via tar)" "sync should fall back to tar when remote rsync missing"
 assert_contains "$(cat "$STUB_LOG")" "kwadobot-put projects/myapp/.sync.tar.gz" "tar fallback must use kwadobot-put"
 
-# --- 5. up / down / sv ---
-: > "$STUB_LOG"
-out="$(bash "$RUN_ON" fold3 up myapp 5050 -- 'uv run python app.py')"
-assert_contains "$out" "http://100.98.46.112:5050" "up must report reachable URL"
-assert_contains "$(cat "$STUB_LOG")" "kwadobot-put servers/myapp/run" "up must write run script"
-assert_contains "$(cat "$STUB_LOG")" "kwadobot-sv register myapp" "up must register service"
-assert_contains "$(cat "$STUB_LOG")" "kwadobot-sv up myapp" "up must start service"
-
+# --- 5. up / down / sv argument guards (lifecycle behaviour: tests/test_run_on_apps.py) ---
 if bash "$RUN_ON" fold3 up myapp 8123 -- 'uv run python app.py' >/dev/null 2>&1; then
   fail "up must reject HA port 8123"
 fi
-if bash "$RUN_ON" fold3 up myapp 80 -- 'uv run python app.py' >/dev/null 2>&1; then
+if bash "$RUN_ON" fold3 up myapp --port 80 -- 'uv run python app.py' >/dev/null 2>&1; then
   fail "up must reject privileged port 80"
 fi
-if bash "$RUN_ON" fold3 up homeassistant 5050 -- 'true' >/dev/null 2>&1; then
+if bash "$RUN_ON" fold3 up homeassistant -- 'true' >/dev/null 2>&1; then
   fail "up must reject forbidden app homeassistant"
 fi
-
-: > "$STUB_LOG"
-out="$(bash "$RUN_ON" fold3 down myapp --rm)"
-assert_contains "$out" "stopped and removed 'myapp'" "down --rm output"
-assert_contains "$(cat "$STUB_LOG")" "kwadobot-sv down myapp" "down must stop service"
-assert_contains "$(cat "$STUB_LOG")" "kwadobot-sv disable myapp" "down must disable service"
-assert_contains "$(cat "$STUB_LOG")" "rm -rf /home/kwadobot/projects/myapp /home/kwadobot/servers/myapp" "down --rm must remove workspace"
+if bash "$RUN_ON" fold3 stop-port 8022 >/dev/null 2>&1; then
+  fail "stop-port must reject sshd port 8022"
+fi
+if bash "$RUN_ON" fold3 exec -- 'nohup python app.py' >/dev/null 2>&1; then
+  fail "exec must reject background servers"
+fi
 
 out="$(bash "$RUN_ON" fold3 sv status demo)"
 assert_contains "$out" "kwadobot-sv status demo" "sv status"
