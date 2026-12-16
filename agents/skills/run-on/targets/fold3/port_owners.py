@@ -40,7 +40,8 @@ PROTECTED_PORTS = frozenset({8022, 8123})  # Termux sshd, Home Assistant
 LISTEN = "0A"  # TCP state code in /proc/net/tcp
 PORT_FLAGS = frozenset({"--port", "-p"})
 PROJECT_RE = re.compile(r"/projects/([a-z0-9][a-z0-9_-]*)(?:/|$)")
-USAGE = "usage: status <app:port,...> | stop-app <app> | stop-port <port> | wait-port <port> <seconds>"
+USAGE = ("usage: status <app:port,...> | stop-app <app> | stop-port <port> | wait-port <port> <seconds>"
+         " | open-ports <min> <max>")
 
 
 # --- core: data ----------------------------------------------------------------
@@ -355,7 +356,9 @@ def port_open(port: int) -> bool:
         try:
             with socket.socket(family, socket.SOCK_STREAM) as sock:
                 sock.settimeout(0.5)
-                if sock.connect_ex((addr, port)) == 0:
+                # A port in the ephemeral range with no listener can "connect" to itself
+                # (TCP simultaneous open); that is not a server.
+                if sock.connect_ex((addr, port)) == 0 and sock.getsockname()[:2] != sock.getpeername()[:2]:
                     return True
         except OSError:
             continue
@@ -429,6 +432,9 @@ def run(argv: list[str], fs: ProcFS, home: str) -> dict:
             return stop_port(fs, int(port), home)
         case ["wait-port", port, seconds] if port.isdigit():
             return wait_port(int(port), float(seconds))
+        case ["open-ports", low, high] if low.isdigit() and high.isdigit() and int(low) <= int(high):
+            # Any listener counts, other sandboxes' included: they share the phone's network.
+            return {"ok": True, "open": [p for p in range(int(low), int(high) + 1) if port_open(p)]}
     return {"ok": False, "error": USAGE, "usage": True}
 
 

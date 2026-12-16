@@ -9,7 +9,7 @@ PORT_OWNERS_PY="$SCRIPT_DIR/port_owners.py"
 
 # Per-machine settings: KEY=VALUE lines in fold3.env; environment variables win.
 CONFIG_FILE="${RUN_ON_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/run-on}/fold3.env"
-CONFIG_KEYS=" RUN_ON_FOLD3_SANDBOX RUN_ON_FOLD3_SSH_CONFIG RUN_ON_FOLD3_SSH_HOST RUN_ON_FOLD3_REGISTRY RUN_ON_FOLD3_DOMAIN RUN_ON_FOLD3_PORT_MIN RUN_ON_FOLD3_PORT_MAX "
+CONFIG_KEYS=" RUN_ON_FOLD3_SANDBOX RUN_ON_FOLD3_SSH_CONFIG RUN_ON_FOLD3_SSH_HOST RUN_ON_FOLD3_URL_HOST RUN_ON_FOLD3_REGISTRY RUN_ON_FOLD3_DOMAIN RUN_ON_FOLD3_PORT_MIN RUN_ON_FOLD3_PORT_MAX "
 if [[ -r "$CONFIG_FILE" ]]; then
   while IFS='=' read -r key value; do
     [[ "$CONFIG_KEYS" == *" $key "* && -z "${!key:-}" ]] && printf -v "$key" '%s' "$value"
@@ -20,6 +20,8 @@ SSH_BIN="${RUN_ON_SSH_BIN:-ssh}"
 RSYNC_BIN="${RUN_ON_RSYNC_BIN:-rsync}"
 SSH_CONFIG="${RUN_ON_FOLD3_SSH_CONFIG:-$HOME/.ssh/config}"
 SSH_HOST="${RUN_ON_FOLD3_SSH_HOST:-sm-fold3}"
+# Host name printed in direct app URLs (e.g. the phone's MagicDNS name); the SSH alias by default.
+URL_HOST="${RUN_ON_FOLD3_URL_HOST:-$SSH_HOST}"
 # The guest user the phone's gate allows. It names the workspace (/home/<sandbox>) and the
 # gate's helper commands (<sandbox>-put, <sandbox>-sv, <sandbox>-status).
 SANDBOX="${RUN_ON_FOLD3_SANDBOX:-}"
@@ -27,7 +29,7 @@ WS="/home/${SANDBOX}"
 
 # App registry (app<TAB>port): the single source of truth for which port an app owns.
 # A name service on this machine may turn it into http://<app>.<domain> routes; with no
-# domain configured, apps are reached at http://<ssh-host>:<port>.
+# domain configured, apps are reached at http://<url-host>:<port>.
 REGISTRY="${RUN_ON_FOLD3_REGISTRY:-${XDG_STATE_HOME:-$HOME/.local/state}/run-on/fold3-apps.tsv}"
 APPS_DOMAIN="${RUN_ON_FOLD3_DOMAIN:-}"
 PORT_MIN="${RUN_ON_FOLD3_PORT_MIN:-5000}"
@@ -87,7 +89,7 @@ app_url() {
 }
 
 direct_url() {
-  printf 'http://%s:%s' "$SSH_HOST" "$1"
+  printf 'http://%s:%s' "$URL_HOST" "$1"
 }
 
 # --- registry -----------------------------------------------------------------
@@ -188,6 +190,8 @@ port_state() {
 assign_port() {
   local status_json="$1" used p
   used=" $(jq -r '[.apps[].port, .other_listeners[].port] | map(tostring) | join(" ")' <<<"$status_json") "
+  # Other sandboxes' listeners are invisible to status, so also skip every port that answers.
+  used+="$(port_owners open-ports "$PORT_MIN" "$PORT_MAX" | jq -r '.open | map(tostring) | join(" ")') "
   if [[ -f "$REGISTRY" ]]; then
     used+="$(awk -F'\t' '{ printf "%s ", $2 }' "$REGISTRY")"
   fi
@@ -209,7 +213,7 @@ cmd_describe() {
 # available: exit 0 when this machine can use fold3 (no network call).
 cmd_available() {
   if [[ ! "$SANDBOX" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]]; then
-    echo "RUN_ON_FOLD3_SANDBOX (the phone's sandbox user) is not set in $CONFIG_FILE"
+    echo "RUN_ON_FOLD3_SANDBOX (the phone's sandbox user) is not set in $CONFIG_FILE; set fold3 up with $SCRIPT_DIR/bootstrap.sh"
     return 1
   fi
   if [[ ! -r "$SSH_CONFIG" ]]; then
