@@ -496,7 +496,7 @@ cmd_apps() {
     echo "      Foreign listeners are not shown; port ? means a sandbox server whose port is unknown."
     echo
   fi
-  jq -r --arg dom "$APPS_DOMAIN" --arg host "$SSH_HOST" '
+  jq -r --arg dom "$APPS_DOMAIN" --arg host "$URL_HOST" '
     def pids: map(.pid | tostring) | join(",");
     def cmd: .procs[0].cmd | if length > 60 then .[:57] + "..." else . end;
     "APP\tPORT\tSTATE\tPIDS\tURL / COMMAND",
