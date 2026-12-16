@@ -35,6 +35,8 @@ Android hides `/proc/net/tcp`, so `apps` matches each listener to the port its p
 
 Interactive debuggers bind `127.0.0.1` only. Apps reached by URL run with debug off.
 
+Servers that check the `Origin` or `Host` header (marimo, Jupyter, Vite) reject browsers that use the app URL: the page loads but its WebSocket fails. Allow the URL's origin in the start command, e.g. marimo `--allow-origins "http://<url-host>:$PORT"` (repeat the flag per origin).
+
 ## Extra action
 
 `sv <register|up|down|restart|status|disable> <app>`: low-level runit control. `up`, `restart`, and `down` cover normal work; use `sv status <app>` when an app's supervisor state is in question.
