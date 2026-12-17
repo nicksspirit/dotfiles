@@ -19,7 +19,8 @@
     "npm:pi-web-access",
     "git:github.com/DietrichGebert/ponytail",
     "git:github.com/Whamp/pi-skill-toggle",
-    "npm:pi-extension-manager"
+    "npm:pi-extension-manager",
+    "npm:pi-quiet-tool-calls"
   ],
   "hideThinkingBlock": false,
   "ollama": {
@@ -33,7 +34,9 @@
     "gpt-6-luna"
   ],
   "env": {
-    "FFF_ENABLE_HOME_SCAN": "0"
+    "FFF_ENABLE_HOME_SCAN": "0",
+    "QUIET_TOOLS_MAX_CHARS": "10000",
+    "QUIET_TOOLS_MAX_LINES": "200"
   },
   "fullscreenExitOutput": "transcript",
   "fullscreenScrollbar": "auto",
