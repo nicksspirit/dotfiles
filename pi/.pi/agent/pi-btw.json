@@ -1,4 +1,5 @@
 {
-  "thinkingLevel": "medium"
-  "layout": "left-pane"
+  "model": "openai/gpt-6-luna",
+  "layout": "floating",
+  "thinkingLevel": "low"
 }
