@@ -2,7 +2,7 @@ git:
   branchLogCmd: sh -c 'git log --graph --color=always --abbrev-commit --decorate --oneline {{branchName}} -- | sed -e s/\\*/●/ -e s/\\|/│/'
   diffRenderers:
     - type: extDiff
-      command: difft --color=always --context={{diffContext}}
+      command: difft --color=always --background={{colorScheme}} --display=side-by-side --width={{width}} --context={{diffContext}}
       name: difftastic
     - type: rawGit
       name: unified
