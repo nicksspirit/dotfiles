@@ -5,6 +5,7 @@ A target is a folder `targets/<name>/` (lowercase `a-z0-9_-`) holding:
 - `adapter.sh`, executable, `bash`. `run-on.sh <name> <action> ...` runs `adapter.sh <action> ...`.
 - `TARGET.md`, the agent's notes: what the target is, its limits, workspace, ownership rule, and any extra actions. Write only what differs from `SKILL.md`.
 - Any helpers the adapter needs (e.g. fold3's `port_owners.py`, streamed to the target over SSH). Write Python helpers with the functional-python skill.
+- One-time setup, when the target needs any (fold3: `bootstrap.sh` run on this machine, `install-ssh-gate.sh` and the forced-command `ssh-gate.sh` installed on the remote). Take every per-person value (user, host, ports) as a required argument; never default to a user. `available` names the setup command while it has not run, and `TARGET.md` documents it under `## Setup`.
 
 ## Actions
 

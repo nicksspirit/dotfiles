@@ -376,5 +376,28 @@ class ProcFSTests(unittest.TestCase):
         self.assertFalse(snap.net_visible)
 
 
+class OpenPortsTests(unittest.TestCase):
+    def test_open_ports_lists_only_ports_that_accept_connections(self) -> None:
+        # Arrange
+        import socket
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.addCleanup(listener.close)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        closed = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        closed.bind(("127.0.0.1", 0))
+        free = closed.getsockname()[1]
+        closed.close()
+
+        # Act
+        out = po.run(["open-ports", str(min(port, free)), str(max(port, free))], fs=None, home=HOME)
+
+        # Assert
+        self.assertTrue(out["ok"])
+        self.assertIn(port, out["open"])
+        self.assertNotIn(free, out["open"])
+
+
 if __name__ == "__main__":
     unittest.main()

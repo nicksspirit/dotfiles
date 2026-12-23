@@ -160,6 +160,19 @@ class Fold3AppLifecycleTests(unittest.TestCase):
         self.assertIn(f"url    http://sm-fold3:{self.base}", res.stdout)
         self.assertNotIn("kwado.internal", res.stdout)
 
+    def test_apps_lists_url_host_not_ssh_alias(self) -> None:
+        # Arrange
+        self.project("todo")
+        del self.env["RUN_ON_FOLD3_DOMAIN"]
+        self.env["RUN_ON_FOLD3_URL_HOST"] = "phone.tailnet"
+        self.run_on_ok("up", "todo", "--", SERVER)
+
+        # Act
+        res = self.run_on_ok("apps")
+
+        # Assert
+        self.assertRegex(res.stdout, rf"todo\s+{self.base}\s+running\s+\d+\s+http://phone\.tailnet:{self.base}")
+
     def test_machine_config_file_supplies_domain(self) -> None:
         # Arrange
         self.project("todo")
