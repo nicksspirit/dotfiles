@@ -22,7 +22,6 @@
     "npm:pi-extension-manager",
     "npm:pi-quiet-tool-calls"
   ],
-  "hideThinkingBlock": false,
   "ollama": {
     "baseUrl": "http://172.17.48.1:11435",
     "cloudUrl": "https://ollama.com",
